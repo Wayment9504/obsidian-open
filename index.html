@@ -64,6 +64,11 @@
       link.hidden = false;
 
       window.location.replace(obsidianUri);
+
+      // Best-effort auto-close: browsers allow this only in certain tab/popup contexts.
+      setTimeout(function () {
+        window.close();
+      }, 1500);
     })();
   </script>
 </body>
