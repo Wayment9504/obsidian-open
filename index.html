@@ -38,9 +38,15 @@
       const raw = window.location.hash.length > 1
         ? window.location.hash.slice(1)
         : window.location.search.slice(1);
-      const params = new URLSearchParams(raw);
-      const vault = params.get("vault");
-      const file = params.get("file");
+      const parsed = {};
+      for (const pair of raw.split("&")) {
+        if (!pair) continue;
+        const eq = pair.indexOf("=");
+        if (eq === -1) continue;
+        parsed[decodeURIComponent(pair.slice(0, eq))] = decodeURIComponent(pair.slice(eq + 1));
+      }
+      const vault = parsed.vault || "";
+      const file = parsed.file || "";
 
       if (!file) {
         document.getElementById("heading").textContent = "Missing Obsidian note path";
@@ -48,11 +54,11 @@
         return;
       }
 
-      const qs = new URLSearchParams();
-      if (vault) qs.set("vault", vault);
-      qs.set("file", file);
+      const parts = [];
+      if (vault) parts.push("vault=" + encodeURIComponent(vault));
+      parts.push("file=" + encodeURIComponent(file));
 
-      const obsidianUri = "obsidian://open?" + qs.toString();
+      const obsidianUri = "obsidian://open?" + parts.join("&");
       const link = document.getElementById("open-link");
       link.setAttribute("href", obsidianUri);
       link.hidden = false;
